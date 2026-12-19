@@ -43,18 +43,42 @@ No scipy, no OpenCV, no scikit-image, and no need to convert WebP / JPEG / TIFF 
 
 ## Install as a skill
 
-Copy this directory into your skills folder, keeping the directory name:
+An installed skill only needs its runtime files:
+
+- `SKILL.md`
+- `scripts/`
+- `examples/`
+- `LICENSE`
+
+Do **not** copy `.git/`, `.github/`, `.gitignore`, `.gitattributes`, `README.md`, or
+`CHANGELOG.md` into the skills folder; those are for repository management and releases.
+
+From a clone (Unix-like):
 
 ```bash
-# DeepSeek Harness
-cp -r multipanel-figure-cropping ~/.dsh/skills/
-
-# Claude-style skill folders
-cp -r multipanel-figure-cropping ~/.claude/skills/
+git clone https://github.com/HermesAstra/multipanel-figure-cropping.git /tmp/multipanel-figure-cropping
+mkdir -p ~/.dsh/skills/multipanel-figure-cropping
+cp /tmp/multipanel-figure-cropping/SKILL.md /tmp/multipanel-figure-cropping/LICENSE \
+   ~/.dsh/skills/multipanel-figure-cropping/
+cp -r /tmp/multipanel-figure-cropping/scripts /tmp/multipanel-figure-cropping/examples \
+      ~/.dsh/skills/multipanel-figure-cropping/
 ```
 
-`SKILL.md` carries the frontmatter (`name`, `description`) the skill loaders expect. The scripts can also be
-used standalone, without any skill host.
+On Windows PowerShell:
+
+```powershell
+git clone https://github.com/HermesAstra/multipanel-figure-cropping.git "$env:TEMP\multipanel-figure-cropping"
+$src = "$env:TEMP\multipanel-figure-cropping"
+$dst = "$HOME\.dsh\skills\multipanel-figure-cropping"
+New-Item -ItemType Directory -Force "$dst\scripts", "$dst\examples" | Out-Null
+Copy-Item "$src\SKILL.md", "$src\LICENSE" $dst -Force
+Copy-Item "$src\scripts\*" "$dst\scripts" -Recurse -Force
+Copy-Item "$src\examples\*" "$dst\examples" -Recurse -Force
+```
+
+Use `~/.claude/skills/multipanel-figure-cropping` for Claude-style skill folders. `SKILL.md`
+carries the frontmatter (`name`, `description`) the skill loaders expect. The scripts can
+also be used standalone, without any skill host.
 
 ## Quick start
 

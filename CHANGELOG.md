@@ -3,6 +3,14 @@
 All notable changes to `multipanel-figure-cropping` are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [v0.1.1] - 2026-12-19
+
+### Changed
+
+- Clarified the installation guide: install only `SKILL.md`, `scripts/`, `examples/`, and
+  `LICENSE`; keep `.git/`, `.github/`, `README.md`, `CHANGELOG.md`, and Git metadata out of
+  the skills folder.
+
 ## [v0.1.0] - 2026-12-19
 
 ### Added
