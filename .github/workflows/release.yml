@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import sys
+
+          tag = os.environ["TAG"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          pattern = re.compile(
+              r"^## \[?" + re.escape(tag) + r"\]?[^\n]*\n(.*?)(?=^## |\Z)",
+              re.M | re.S,
+          )
+          match = pattern.search(text)
+          if not match or not match.group(1).strip():
+              sys.exit(f"CHANGELOG.md has no entry for {tag}")
+          body = match.group(1).strip() + "\n"
+          open("release_notes.md", "w", encoding="utf-8").write(body)
+          print(f"release notes for {tag}: {len(body)} chars")
+          PY
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file release_notes.md
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file release_notes.md --verify-tag
+          fi
